@@ -1,0 +1,25 @@
+name: flutter_mtcaptcha
+description: Official Flutter plugin for MTCaptcha. Embeds the widget and returns the verified token. Token checks stay on your server.
+version: 1.0.0
+homepage: https://www.mtcaptcha.com/
+repository: https://github.com/mtcaptcha-public/flutter-mtcaptcha
+issue_tracker: https://github.com/mtcaptcha-public/flutter-mtcaptcha/issues
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+  flutter: ">=3.16.0"
+
+dependencies:
+  connectivity_plus: ^6.1.0
+  flutter:
+    sdk: flutter
+  url_launcher: ^6.3.1
+  webview_flutter: ^4.13.0
+  webview_flutter_web: ^0.2.3+4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
