@@ -30,7 +30,9 @@ String buildMtcaptchaHtml(MTCaptchaConfiguration configuration) {
 
   configuration.widgetOptions.forEach((key, value) {
     if (_reservedKeys.contains(key) || value == null) return;
-    config[key] = _decodeJsonText(value);
+    final decoded = decodeJsonConfigValue(value);
+    if (decoded == null) return;
+    config[key] = decoded;
   });
 
   final configBody = _scriptSafe(jsonEncode(config));
@@ -95,17 +97,24 @@ void _putText(Map<String, Object?> config, String key, String? value) {
 
 void _putJson(Map<String, Object?> config, String key, Object? value) {
   if (value == null) return;
-  config[key] = _decodeJsonText(value);
+  final decoded = decodeJsonConfigValue(value);
+  if (decoded == null) return;
+  config[key] = decoded;
 }
 
-Object? _decodeJsonText(Object? value) {
+/// Parses map/list values for `mtcaptchaConfig`.
+///
+/// JSON-looking strings are parsed and re-encoded later via [jsonEncode], so
+/// raw script text cannot be injected. Malformed JSON-looking strings are
+/// dropped (returns null) instead of being pasted into the page.
+Object? decodeJsonConfigValue(Object? value) {
   if (value is! String) return value;
   final text = value.trim();
   if (text.startsWith('{') || text.startsWith('[')) {
     try {
       return jsonDecode(text);
     } catch (_) {
-      return value;
+      return null;
     }
   }
   return value;
