@@ -1,4 +1,6 @@
 import 'package:flutter_mtcaptcha/flutter_mtcaptcha.dart';
+import 'package:flutter_mtcaptcha/src/mtcaptcha_hosts.dart';
+import 'package:flutter_mtcaptcha/src/mtcaptcha_html.dart' show decodeJsonConfigValue;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -65,5 +67,39 @@ void main() {
 
     expect(standard.resolvedHeight, 280);
     expect(mini.resolvedHeight, 55);
+  });
+
+  test('malformed JSON-looking strings are not injected into config', () {
+    final html = buildMtcaptchaHtml(
+      const MTCaptchaConfiguration(
+        siteKey: 'MTPublic-DemoKey9M',
+        domainName: 'https://www.example.com',
+        customStyle: '{}; fetch("https://evil.example"); //',
+        widgetOptions: {
+          'customLangText': '[{"oops": true]',
+        },
+      ),
+    );
+
+    expect(html.contains('fetch('), isFalse);
+    expect(html.contains('customStyle'), isFalse);
+    expect(html.contains('"customLangText"'), isFalse);
+  });
+
+  test('valid JSON strings are parsed into objects', () {
+    expect(
+      decodeJsonConfigValue('{"primaryColor":"#111111"}'),
+      {'primaryColor': '#111111'},
+    );
+    expect(decodeJsonConfigValue('{not-json'), isNull);
+    expect(decodeJsonConfigValue('plain-text'), 'plain-text');
+  });
+
+  test('mtcaptcha host matching rejects lookalike domains', () {
+    expect(isMtcaptchaHost('mtcaptcha.com'), isTrue);
+    expect(isMtcaptchaHost('service.mtcaptcha.com'), isTrue);
+    expect(isMtcaptchaHost('service2.mtcaptcha.com'), isTrue);
+    expect(isMtcaptchaHost('evilmtcaptcha.com'), isFalse);
+    expect(isMtcaptchaHost('mtcaptcha.com.evil.com'), isFalse);
   });
 }
